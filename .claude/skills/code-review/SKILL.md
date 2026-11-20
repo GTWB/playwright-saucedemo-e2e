@@ -91,3 +91,5 @@ Lint: ✅/❌ Tests: ✅ <passed>/<total> or ❌ <details>
 
 Leave out empty sections. Order findings by importance. Be specific and kind:
 explain _why_, so the author learns something.
+
+End by suggesting that the **developer** agent fixes the findings, starting with the 🔴 ones.

@@ -1,6 +1,6 @@
 ---
 name: write-e2e-test
-description: Step-by-step procedure for adding or changing an end-to-end test or a page object in this saucedemo.com Playwright project. Use when asked to write a new test, cover a new scenario, add a page object, or fix a failing test.
+description: Step-by-step procedure for adding or changing an end-to-end test or a page object in this saucedemo.com Playwright project. Use when asked to write a new test, cover a new scenario or add a page object. For fixing bugs use the fix-bug skill.
 ---
 
 # Writing an end-to-end test

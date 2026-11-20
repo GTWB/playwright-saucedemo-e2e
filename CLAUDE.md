@@ -37,12 +37,14 @@ Conventions are in `.claude/skills/playwright-conventions/SKILL.md` — follow t
 
 | Agent       | Role                                                | Can edit files? |
 | ----------- | --------------------------------------------------- | --------------- |
-| `developer` | Writes tests, page objects and fixes.               | Yes             |
+| `developer` | Writes tests and page objects, and fixes bugs.      | Yes             |
 | `reviewer`  | Finds bugs, flakiness and inconsistencies; reports. | No              |
 
-Recommended flow: **developer writes → reviewer reviews.**
+Recommended flow: **developer writes → reviewer reviews → developer fixes.**
 
 Examples:
 
 - "Use the developer agent to add a test for problem_user on the products page."
 - "Ask the reviewer agent to review my uncommitted changes."
+- "Use the developer agent to fix the findings in the reviewer\'s report."
+- "Use the developer agent to fix the failing checkout test."

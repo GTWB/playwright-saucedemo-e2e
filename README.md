@@ -49,7 +49,7 @@ npm run report                       # open the HTML report
 ```
 ├── .claude/
 │   ├── agents/        developer.md, reviewer.md
-│   └── skills/        playwright-conventions, write-e2e-test, code-review
+│   └── skills/        playwright-conventions, write-e2e-test, fix-bug, code-review
 ├── .github/workflows/ playwright.yml   → runs lint + tests on every push
 ├── pages/             Page Objects: one class per page of the site
 │   └── components/    parts shared by many pages (the header)
@@ -86,17 +86,18 @@ Optionally, add a repository secret called `SAUCE_PASSWORD` to override the demo
 The agents live in `.claude/agents/` and are used from [Claude Code](https://claude.com/claude-code).
 Each agent loads its **skills** (instruction manuals) from `.claude/skills/`.
 
-| Agent       | What it does                                                                   |
-| ----------- | ------------------------------------------------------------------------------ |
-| `developer` | Writes new tests, page objects and fixes, following the project conventions.   |
-| `reviewer`  | Reviews the code for bugs, flaky tests and inconsistencies. Never edits files. |
+| Agent       | What it does                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| `developer` | Writes new tests and page objects, and fixes bugs: failing or flaky tests, red CI runs and reviewer findings. |
+| `reviewer`  | Reviews the code for bugs, flaky tests and inconsistencies. Never edits files.                                |
 
-Suggested flow: **developer writes → reviewer reviews.**
+Suggested flow: **developer writes → reviewer reviews → developer fixes.**
 
 Example requests:
 
 - _"Use the developer agent to add a test that checks problem_user sees broken images."_
 - _"Ask the reviewer agent to review my uncommitted changes."_
+- _"Use the developer agent to fix the findings in the reviewer\'s report."_
 
 ## Licence
 
