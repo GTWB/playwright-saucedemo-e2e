@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+End-to-end test suite for https://www.saucedemo.com, built with **Playwright** in
+**JavaScript (ES modules)** using the **Page Object Model**. Chromium only. No API tests (yet).
+
+## Language
+
+**All project content must be written in British English** — code comments, test titles,
+documentation, agent and skill files, commit messages and replies about the project.
+
+## Commands
+
+```bash
+npm test                 # run the whole suite (headless)
+npm run test:headed      # watch the browser
+npm run test:ui          # Playwright UI mode
+npm run test:debug       # step through with the inspector
+npm run report           # open the last HTML report
+npm run lint             # ESLint (with eslint-plugin-playwright)
+npm run format           # Prettier
+npx playwright test tests/cart.spec.js:13   # one test, by file and line
+```
+
+## Architecture
+
+- `playwright.config.js` — baseURL, `testIdAttribute: 'data-test'`, a `setup` project that
+  logs in once and saves `.auth/user.json`, and a `chromium` project that reuses it.
+- `pages/` — page objects (`BasePage` + one class per page, `components/HeaderComponent`).
+- `fixtures/test-fixtures.js` — exposes page objects as fixtures; specs import `test`/`expect` from here.
+- `test-data/` — users, products, customer details and expected messages.
+- `tests/` — `auth.setup.js` and one `*.spec.js` per feature.
+- `.github/workflows/playwright.yml` — lint + tests on every push and pull request; uploads the HTML report.
+
+Conventions are in `.claude/skills/playwright-conventions/SKILL.md` — follow them.
+
+## AI agents
+
+| Agent       | Role                                                | Can edit files? |
+| ----------- | --------------------------------------------------- | --------------- |
+| `developer` | Writes tests, page objects and fixes.               | Yes             |
+| `reviewer`  | Finds bugs, flakiness and inconsistencies; reports. | No              |
+
+Recommended flow: **developer writes → reviewer reviews.**
+
+Examples:
+
+- "Use the developer agent to add a test for problem_user on the products page."
+- "Ask the reviewer agent to review my uncommitted changes."

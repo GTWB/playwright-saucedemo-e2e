@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Saved login sessions (never commit these)
+/.auth/
+
+# Local environment variables
+.env
+
+# OS / editor files
+.DS_Store
+.vscode/
+.claude/settings.local.json
