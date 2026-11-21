@@ -1,5 +1,5 @@
 {
-  "name": "saucedemo-playwright-e2e",
+  "name": "playwright-saucedemo-e2e",
   "version": "1.0.0",
   "description": "End-to-end test suite for saucedemo.com built with Playwright, the Page Object Model and AI agents (developer, reviewer).",
   "type": "module",
