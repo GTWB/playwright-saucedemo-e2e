@@ -3,10 +3,11 @@
 An end-to-end test suite for [saucedemo.com](https://www.saucedemo.com), a demo online shop,
 written with [Playwright](https://playwright.dev) in JavaScript.
 
-It is a personal project: the code is organised the way real teams do it
-(Page Object Model, fixtures, a saved login session, linting and a CI pipeline),
-and it comes with two AI agents — a **developer** and a **reviewer** — to help
-build and check it.
+It is a personal project where I put into practice what I know about Playwright end-to-end
+testing and about orchestrating AI agents. The code follows the patterns real teams use
+(Page Object Model, fixtures, a saved login session, linting and a CI pipeline), and two AI
+agents — a **developer** and a **reviewer** — work together, coordinated by a main agent,
+to build and check it.
 
 ## What is tested
 
@@ -81,7 +82,7 @@ tests and uploads the HTML report as an artefact called `playwright-report`
 
 Optionally, add a repository secret called `SAUCE_PASSWORD` to override the demo password.
 
-## Working with the AI agents
+## AI agent orchestration
 
 The agents live in `.claude/agents/` and are used from [Claude Code](https://claude.com/claude-code).
 Each agent loads its **skills** (instruction manuals) from `.claude/skills/`.
@@ -91,13 +92,27 @@ Each agent loads its **skills** (instruction manuals) from `.claude/skills/`.
 | `developer` | Writes new tests and page objects, and fixes bugs: failing or flaky tests, red CI runs and reviewer findings. |
 | `reviewer`  | Reviews the code for bugs, flaky tests and inconsistencies. Never edits files.                                |
 
-Suggested flow: **developer writes → reviewer reviews → developer fixes.**
+I only talk to the **main agent** (the Claude Code session). It acts as the orchestrator:
+it decides which sub-agent should do the job, writes it a self-contained brief, passes the
+output of one agent to the next and reports the outcome back to me.
 
-Example requests:
+```
+me ──► main agent ──► developer   writes the code
+           │
+           ├────────► reviewer    reviews it
+           │
+           ├────────► developer   fixes the findings (if any)
+           │
+me ◄───────┘          summary: what changed, test and lint results, open points
+```
 
-- _"Use the developer agent to add a test that checks problem_user sees broken images."_
-- _"Ask the reviewer agent to review my uncommitted changes."_
-- _"Use the developer agent to fix the findings in the reviewer\'s report."_
+Example requests to the main agent:
+
+- _"Add a test that checks problem_user sees broken images."_
+- _"Review my uncommitted changes."_
+- _"Fix the failing checkout test."_
+
+The full orchestration rules are in `CLAUDE.md`.
 
 ## Licence
 

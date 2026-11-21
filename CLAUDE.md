@@ -40,11 +40,28 @@ Conventions are in `.claude/skills/playwright-conventions/SKILL.md` — follow t
 | `developer` | Writes tests and page objects, and fixes bugs.      | Yes             |
 | `reviewer`  | Finds bugs, flakiness and inconsistencies; reports. | No              |
 
-Recommended flow: **developer writes → reviewer reviews → developer fixes.**
+## Orchestration
 
-Examples:
+The main Claude Code session is the **orchestrator**. The user talks only to the orchestrator;
+the sub-agents never address the user directly, and the user is never sent to a sub-agent.
 
-- "Use the developer agent to add a test for problem_user on the products page."
-- "Ask the reviewer agent to review my uncommitted changes."
-- "Use the developer agent to fix the findings in the reviewer\'s report."
-- "Use the developer agent to fix the failing checkout test."
+- **Who gets the job.** A request to write, change or fix code goes to `developer`.
+  A request for a code review goes to `reviewer`. Small read-only questions (where a file is,
+  what a command does) are answered by the orchestrator itself, without a sub-agent.
+- **Self-contained briefs.** Sub-agents start without the conversation's context, so every
+  brief states the goal, the files involved and any constraints.
+- **Hand-overs go through the orchestrator.** Sub-agents do not talk to each other: the
+  orchestrator passes the output of one to the next (for example, the reviewer's report
+  becomes the developer's fix brief).
+- **Default loop for a code change:** developer writes → reviewer reviews → if there are 🔴 or
+  🟡 findings, developer fixes → orchestrator reports back. Allow at most one extra fix round;
+  after that, ask the user how to proceed.
+- **Back to the user.** The orchestrator always reports the outcome: what was done, which
+  files changed, the test and lint results, and any open points. It summarises; it does not
+  paste raw sub-agent output.
+
+Example requests (all addressed to the orchestrator):
+
+- "Add a test for problem_user on the products page."
+- "Review my uncommitted changes."
+- "Fix the failing checkout test."
