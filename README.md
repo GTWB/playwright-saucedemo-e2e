@@ -3,8 +3,8 @@
 An end-to-end test suite for [saucedemo.com](https://www.saucedemo.com), a demo online shop,
 written with [Playwright](https://playwright.dev) in JavaScript.
 
-It is a personal project where I put into practice what I know about Playwright end-to-end
-testing and about orchestrating AI agents. The code follows the patterns real teams use
+It is a personal project, built while I learn Playwright end-to-end testing: I designed its
+structure and orchestrated the AI agents that write and review the code. The code follows the patterns real teams use
 (Page Object Model, fixtures, a saved login session, linting and a CI pipeline), and two AI
 agents — a **developer** and a **reviewer** — work together, coordinated by a main agent,
 to build and check it.
