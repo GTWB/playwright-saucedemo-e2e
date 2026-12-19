@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    // Type checking only: Playwright transpiles the .ts files itself when it runs them.
+    "noEmit": true,
+    "strict": true,
+    // Extra checks that catch dead code and easy mistakes (there is no linter in this project).
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // The project is native ES modules ("type": "module"), so relative imports use the
+    // `.js` extension, as Node ESM expects; TypeScript maps them to the `.ts` sources.
+    "target": "es2023",
+    "lib": ["es2023", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+
+    // Playwright compiles each file on its own, so keep every file safe to transpile alone.
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+
+    // Only `process.env` is used from Node; since TypeScript 6 `types` must be listed explicitly.
+    "types": ["node"],
+
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "playwright-report", "test-results", "blob-report"]
+}

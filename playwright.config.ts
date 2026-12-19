@@ -1,8 +1,7 @@
-// @ts-check
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Where the logged-in session is saved by tests/auth.setup.js.
+ * Where the logged-in session is saved by tests/auth.setup.ts.
  * Every test in the "chromium" project starts already logged in, thanks to this file.
  */
 export const STORAGE_STATE = '.auth/user.json';
@@ -50,7 +49,7 @@ export default defineConfig({
     // 1. Logs in once and saves the session to STORAGE_STATE.
     {
       name: 'setup',
-      testMatch: /.*\.setup\.js/,
+      testMatch: /.*\.setup\.ts/,
     },
 
     // 2. The real tests. They wait for "setup" and reuse its saved session.

@@ -8,7 +8,7 @@ import {
 } from '../test-data/checkout.js';
 
 /** Formats a number as the site does, e.g. 3.2 -> "3.20". */
-const money = (amount) => amount.toFixed(2);
+const money = (amount: number): string => amount.toFixed(2);
 
 test.describe('Checkout', () => {
   test.beforeEach(async ({ inventoryPage, header, cartPage }) => {

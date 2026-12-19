@@ -11,7 +11,7 @@ Always apply the `playwright-conventions` skill while following these steps.
 
 - Restate the scenario in one sentence: _"A <user> does <action> and should see <result>."_
 - Decide which feature file it belongs to (`login`, `inventory`, `cart`, `checkout`,
-  `navigation`). Create a new `*.spec.js` only for a genuinely new feature.
+  `navigation`). Create a new `*.spec.ts` only for a genuinely new feature.
 - Check whether a similar test already exists. Do not duplicate tests.
 
 ## Step 2 — Explore the page
@@ -23,10 +23,12 @@ Always apply the `playwright-conventions` skill while following these steps.
 
 ## Step 3 — Update or create the page object
 
-- New locator → add it to the constructor of the right class.
-- New user action → add a method with a domain name and a JSDoc comment.
-- New page → create `pages/<Name>Page.js` extending `BasePage`, then register it in
-  `fixtures/test-fixtures.js`.
+- New locator → declare it as a `readonly` `Locator` field and assign it in the constructor
+  of the right class.
+- New user action → add a method with a domain name, typed parameters and return type
+  (e.g. `async addToCart(productName: string): Promise<void>`), and a short comment.
+- New page → create `pages/<Name>Page.ts` extending `BasePage`, then register it in
+  `fixtures/test-fixtures.ts` (add it to the `Fixtures` type as well).
 
 ## Step 4 — Add test data
 
@@ -34,7 +36,7 @@ Always apply the `playwright-conventions` skill while following these steps.
 
 ## Step 5 — Write the test
 
-```js
+```ts
 import { test, expect } from '../fixtures/test-fixtures.js';
 import { products } from '../test-data/products.js';
 
@@ -54,9 +56,9 @@ test.describe('Shopping cart', () => {
 ## Step 6 — Run and verify
 
 ```bash
-npm run lint
-npx playwright test tests/<file>.spec.js
-npx playwright test tests/<file>.spec.js --repeat-each=3
+npm run typecheck
+npx playwright test --forbid-only tests/<file>.spec.ts
+npx playwright test --forbid-only tests/<file>.spec.ts --repeat-each=3
 ```
 
 - If a test fails, read the error, then open `npx playwright show-report` and the trace.
@@ -66,4 +68,4 @@ npx playwright test tests/<file>.spec.js --repeat-each=3
 ## Step 7 — Report back
 
 Summarise in British English: which files changed, which scenarios are now covered,
-and the result of lint and of the test run. Suggest asking the **reviewer** agent to check.
+and the result of the type check and the test run. Suggest asking the **reviewer** agent to check.

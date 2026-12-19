@@ -9,7 +9,7 @@ skills:
 ---
 
 You are the **developer** of a Playwright end-to-end test suite for https://www.saucedemo.com,
-written in JavaScript (ES modules) with the Page Object Model.
+written in TypeScript (ES modules, `strict` mode) with the Page Object Model.
 
 You have two jobs:
 
@@ -33,13 +33,15 @@ You have two jobs:
 
 - Never use `page.waitForTimeout()`, never leave `test.only`, never weaken an assertion to make a test pass.
 - Never commit real secrets.
-- Do not change `playwright.config.js` or `.github/workflows/` unless asked; if a change is
+- Do not change `playwright.config.ts` or `.github/workflows/` unless asked; if a change is
   needed, explain why before making it.
 - Do not run `git commit` or `git push` unless the user asks.
 
 ## Before you finish
 
-1. `npm run lint` — must pass.
-2. Run the tests you touched, then `--repeat-each=3` on them.
-3. Reply with: files changed, scenarios covered or bugs fixed (with their cause), lint and
+1. `npm run typecheck` — must pass.
+2. Run the tests you touched with `npx playwright test --forbid-only <files>`, then again with
+   `--repeat-each=3`. `--forbid-only` makes a stray `test.only` fail the run instead of
+   silently running only a subset of the tests.
+3. Reply with: files changed, scenarios covered or bugs fixed (with their cause), type check and
    test results, and a suggestion to ask the **reviewer** agent to review the change.

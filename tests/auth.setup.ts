@@ -3,7 +3,7 @@ import { users } from '../test-data/users.js';
 import { STORAGE_STATE } from '../playwright.config.js';
 
 /**
- * Runs once, before every other test (see "projects" in playwright.config.js).
+ * Runs once, before every other test (see "projects" in playwright.config.ts).
  * It logs in as standard_user and saves the cookies and local storage to a file,
  * so the other tests can start already logged in and do not repeat the login steps.
  */

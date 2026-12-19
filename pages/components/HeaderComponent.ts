@@ -1,3 +1,5 @@
+import type { Locator, Page } from '@playwright/test';
+
 /**
  * The header that appears on every page after login:
  * the burger menu, the page title and the shopping cart icon.
@@ -5,8 +7,16 @@
  * It is a "component" rather than a page because it is not tied to one URL.
  */
 export class HeaderComponent {
-  /** @param {import('@playwright/test').Page} page */
-  constructor(page) {
+  readonly page: Page;
+  readonly title: Locator;
+  readonly cartLink: Locator;
+  readonly cartBadge: Locator;
+  readonly openMenuButton: Locator;
+  readonly allItemsLink: Locator;
+  readonly logoutLink: Locator;
+  readonly resetAppStateLink: Locator;
+
+  constructor(page: Page) {
     this.page = page;
     this.title = page.getByTestId('title');
     this.cartLink = page.getByTestId('shopping-cart-link');
@@ -17,25 +27,25 @@ export class HeaderComponent {
     this.resetAppStateLink = page.getByTestId('reset-sidebar-link');
   }
 
-  async openCart() {
+  async openCart(): Promise<void> {
     await this.cartLink.click();
   }
 
-  async openMenu() {
+  async openMenu(): Promise<void> {
     await this.openMenuButton.click();
   }
 
-  async goToAllProducts() {
+  async goToAllProducts(): Promise<void> {
     await this.openMenu();
     await this.allItemsLink.click();
   }
 
-  async logout() {
+  async logout(): Promise<void> {
     await this.openMenu();
     await this.logoutLink.click();
   }
 
-  async resetAppState() {
+  async resetAppState(): Promise<void> {
     await this.openMenu();
     await this.resetAppStateLink.click();
   }

@@ -17,8 +17,3 @@ node_modules/
 .DS_Store
 .vscode/
 .claude/settings.local.json
-
-# Personal study material (local only)
-.claude/agents/tutor.md
-.claude/skills/project-tutor/
-CLAUDE.local.md

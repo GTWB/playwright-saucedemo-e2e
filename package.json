@@ -10,9 +10,7 @@
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
     "report": "playwright show-report",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "playwright",
@@ -22,11 +20,8 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
-    "eslint": "^10.15.0",
-    "eslint-plugin-playwright": "^2.12.2",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1"
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
   }
 }

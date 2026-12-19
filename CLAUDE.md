@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 End-to-end test suite for https://www.saucedemo.com, built with **Playwright** in
-**JavaScript (ES modules)** using the **Page Object Model**. Chromium only. No API tests (yet).
+**TypeScript (ES modules, `strict` mode)** using the **Page Object Model**. Chromium only. No API tests (yet).
 
 ## Language
 
@@ -16,20 +16,21 @@ npm run test:headed      # watch the browser
 npm run test:ui          # Playwright UI mode
 npm run test:debug       # step through with the inspector
 npm run report           # open the last HTML report
-npm run lint             # ESLint (with eslint-plugin-playwright)
-npm run format           # Prettier
-npx playwright test tests/cart.spec.js:13   # one test, by file and line
+npm run typecheck        # TypeScript type check (tsc --noEmit)
+npx playwright test tests/cart.spec.ts:13   # one test, by file and line
 ```
 
 ## Architecture
 
-- `playwright.config.js` — baseURL, `testIdAttribute: 'data-test'`, a `setup` project that
+- `playwright.config.ts` — baseURL, `testIdAttribute: 'data-test'`, a `setup` project that
   logs in once and saves `.auth/user.json`, and a `chromium` project that reuses it.
 - `pages/` — page objects (`BasePage` + one class per page, `components/HeaderComponent`).
-- `fixtures/test-fixtures.js` — exposes page objects as fixtures; specs import `test`/`expect` from here.
+- `fixtures/test-fixtures.ts` — exposes page objects as typed fixtures; specs import `test`/`expect` from here.
 - `test-data/` — users, products, customer details and expected messages.
-- `tests/` — `auth.setup.js` and one `*.spec.js` per feature.
-- `.github/workflows/playwright.yml` — lint + tests on every push and pull request; uploads the HTML report.
+- `tests/` — `auth.setup.ts` and one `*.spec.ts` per feature.
+- `tsconfig.json` — type checking only (`noEmit`); Playwright runs the `.ts` files directly.
+  Relative imports keep the `.js` extension (Node ESM style), e.g. `'../pages/LoginPage.js'`.
+- `.github/workflows/playwright.yml` — type check + tests on every push and pull request; uploads the HTML report.
 
 Conventions are in `.claude/skills/playwright-conventions/SKILL.md` — follow them.
 
@@ -57,7 +58,7 @@ the sub-agents never address the user directly, and the user is never sent to a 
   🟡 findings, developer fixes → orchestrator reports back. Allow at most one extra fix round;
   after that, ask the user how to proceed.
 - **Back to the user.** The orchestrator always reports the outcome: what was done, which
-  files changed, the test and lint results, and any open points. It summarises; it does not
+  files changed, the type check and test results, and any open points. It summarises; it does not
   paste raw sub-agent output.
 
 Example requests (all addressed to the orchestrator):

@@ -1,3 +1,9 @@
+/** A product on sale, with its price in US dollars. */
+export interface Product {
+  readonly name: string;
+  readonly price: number;
+}
+
 /** Products sold on saucedemo.com, with their prices in US dollars. */
 export const products = {
   backpack: { name: 'Sauce Labs Backpack', price: 29.99 },
@@ -6,17 +12,18 @@ export const products = {
   fleeceJacket: { name: 'Sauce Labs Fleece Jacket', price: 49.99 },
   onesie: { name: 'Sauce Labs Onesie', price: 7.99 },
   redTShirt: { name: 'Test.allTheThings() T-Shirt (Red)', price: 15.99 },
-};
+} as const satisfies Record<string, Product>;
 
 export const PRODUCT_COUNT = Object.keys(products).length;
 
 /** Title shown in the header of the products page. */
 export const PRODUCTS_PAGE_TITLE = 'Products';
 
-const productList = Object.values(products);
-const names = () => productList.map((product) => product.name);
-const prices = () => productList.map((product) => product.price);
-const formatPrice = (price) => `$${price.toFixed(2)}`;
+// Typed as plain `Product[]` so the helpers below return `string[]` and `number[]`.
+const productList: Product[] = Object.values(products);
+const names = (): string[] => productList.map((product) => product.name);
+const prices = (): number[] => productList.map((product) => product.price);
+const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
 
 /**
  * The order the site should show after each sort option.
@@ -39,4 +46,7 @@ export const sortOptions = {
   nameDescending: 'za',
   priceLowToHigh: 'lohi',
   priceHighToLow: 'hilo',
-};
+} as const;
+
+/** One of the values in `sortOptions`: 'az' | 'za' | 'lohi' | 'hilo'. */
+export type SortOption = (typeof sortOptions)[keyof typeof sortOptions];

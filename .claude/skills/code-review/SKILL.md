@@ -16,11 +16,11 @@ Use the `playwright-conventions` skill as the reference for "correct".
 ## Step 2 — Run the automatic checks
 
 ```bash
-npm run lint
-npx playwright test
+npm run typecheck
+npx playwright test --forbid-only
 ```
 
-Report the results. A red lint or test run is always a 🔴 finding.
+Report the results. A red type check or test run is always a 🔴 finding.
 
 ## Step 3 — Go through the checklist
 
@@ -31,9 +31,27 @@ Report the results. A red lint or test run is always a 🔴 finding.
 - Wrong expected values (prices, messages, URLs), wrong regular expressions in `toHaveURL`.
 - Tests that depend on each other or on execution order.
 
+**Playwright rules no tool checks for us (🔴 / 🟠 / 🟡)**
+
+No tool checks these automatically, so the reviewer enforces them by reading the code:
+
+- 🔴 `test.only` or `describe.only` left in the code (CI's `forbidOnly` would fail the run).
+- 🔴 A test with no assertion, or an assertion that is never awaited.
+- 🔴 `page.pause()` left in the code: it hangs CI until the timeout.
+- 🟠 `page.waitForTimeout()` or any fixed sleep (`setTimeout`, `new Promise(r => setTimeout(...))`).
+- 🟠 Non-retrying checks instead of web-first assertions, e.g.
+  `expect(await locator.isVisible()).toBe(true)` or `expect(await locator.textContent())...`;
+  use `await expect(locator).toBeVisible()` / `toHaveText(...)` instead.
+- 🟠 `networkidle` (`waitForLoadState('networkidle')` or `waitUntil: 'networkidle'`): it is
+  unreliable; wait for a web-first assertion on the element you need instead.
+- 🟠 `{ force: true }` on actions: it skips the actionability checks and hides real problems.
+- 🟠 `test.skip` / `test.fixme` without a comment explaining why.
+- 🟡 `if`/`else` or loops around assertions inside a test (one behaviour per test).
+- 🟡 Element handles (`page.$`, `page.$$`, `elementHandle`) instead of locators.
+- 🟡 `expect` outside a test or hook (for example at the top level of a spec file).
+
 **Flakiness (🟠 risk)**
 
-- `waitForTimeout`, fixed sleeps, `isVisible()` inside `expect(...)` (no retry).
 - Reading values (`textContent`, `allTextContents`) before the page is ready, with no
   web-first assertion beforehand.
 - Fragile locators: CSS chains, `nth()`, XPath, text that is likely to change.
@@ -44,15 +62,17 @@ Report the results. A red lint or test run is always a 🔴 finding.
 - Locators or `new SomePage(page)` inside tests instead of page objects/fixtures.
 - `expect` inside page objects.
 - Hard-coded data that belongs in `test-data/`.
-- Imports from `@playwright/test` in spec files instead of `fixtures/test-fixtures.js`.
+- Imports from `@playwright/test` in spec files instead of `fixtures/test-fixtures.ts`.
 - Test titles that do not follow `should ... when ...`.
+- Type shortcuts that hide mistakes: `any`, `@ts-ignore`, `@ts-expect-error` or a `!`
+  non-null assertion without a comment explaining why.
 - Text that is not in British English (comments, titles, docs).
 - Duplicated code that should be a page object method or a `beforeEach`.
 
 **Security and configuration (🔴 / 🟡)**
 
 - Real secrets committed to the repository.
-- Changes to `playwright.config.js` or `.github/workflows/` that alter retries, workers,
+- Changes to `playwright.config.ts` or `.github/workflows/` that alter retries, workers,
   browsers or triggers without a reason.
 
 ## Step 4 — Write the report
@@ -64,13 +84,13 @@ Do **not** change any file. Use this template:
 
 <one or two sentences: overall quality and whether it is ready to merge>
 
-Lint: ✅/❌ Tests: ✅ <passed>/<total> or ❌ <details>
+Type check: ✅/❌ Tests: ✅ <passed>/<total> or ❌ <details>
 
 ## Findings
 
 ### 🔴 Bugs
 
-- `path/to/file.js:42` — <what is wrong> → <why it matters> → **Fix:** <concrete suggestion, with code if short>
+- `path/to/file.ts:42` — <what is wrong> → <why it matters> → **Fix:** <concrete suggestion, with code if short>
 
 ### 🟠 Flakiness risks
 

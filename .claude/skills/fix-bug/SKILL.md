@@ -14,12 +14,12 @@ longer checks anything is worse than a red test.
 Find out exactly what is wrong before touching any code.
 
 - **A failing test:** run it on its own and read the whole error:
-  `npx playwright test tests/<file>.spec.js:<line>`
+  `npx playwright test tests/<file>.spec.ts:<line>`
   Note the test name, the failing line, and the _Expected_ vs _Received_ values.
 - **A failed CI run:** read the log of the failed step (`gh run view --log-failed` if the
   GitHub CLI is available, or ask the user to paste it) and download the `playwright-report` artefact.
 - **A reviewer finding:** read the finding, then open the `file:line` it points to.
-- **A flaky test:** reproduce it with `npx playwright test tests/<file>.spec.js --repeat-each=10`.
+- **A flaky test:** reproduce it with `npx playwright test tests/<file>.spec.ts --repeat-each=10`.
 
 If you cannot reproduce the problem, say so. Do not change code on a guess.
 
@@ -33,7 +33,7 @@ Use the evidence: the error message, the screenshot, the video and the trace
 | **The site changed** (a renamed button, a new `data-test`) | "element not found", timeout waiting for a locator                  | the locator in `pages/`                                                              |
 | **The test is wrong** (wrong expected value, wrong logic)  | "Expected … Received …" with a value that the site has always shown | the spec in `tests/` or the value in `test-data/`                                    |
 | **Timing / flakiness**                                     | passes sometimes, fails sometimes                                   | the missing `await`, or a non-retrying check to turn into a web-first assertion      |
-| **Configuration / CI**                                     | only fails on CI, or every test fails                               | `playwright.config.js` or `.github/workflows/` — explain the change before making it |
+| **Configuration / CI**                                     | only fails on CI, or every test fails                               | `playwright.config.ts` or `.github/workflows/` — explain the change before making it |
 | **A real bug in the website**                              | the site really behaves wrongly                                     | **do not hide it** — see below                                                       |
 
 ### When the website itself is wrong
@@ -52,10 +52,10 @@ mark it with `test.fail()` and a comment explaining the known bug, so the suite 
 ## Step 4 — Prove the fix
 
 ```bash
-npx playwright test tests/<file>.spec.js:<line>           # the broken test is now green
-npx playwright test tests/<file>.spec.js --repeat-each=5  # and it stays green
-npm run lint
-npx playwright test                                       # nothing else broke
+npx playwright test --forbid-only tests/<file>.spec.ts:<line>           # the broken test is now green
+npx playwright test --forbid-only tests/<file>.spec.ts --repeat-each=5  # and it stays green
+npm run typecheck
+npx playwright test --forbid-only                                       # nothing else broke
 ```
 
 Also check the test can still fail: temporarily change the expected value and see it go red.
@@ -69,7 +69,7 @@ Reply in British English, in simple, clear words:
 
 **What was wrong:** <one sentence>
 **Why it happened:** <the cause, not the symptom>
-**What I changed:** `path/to/file.js:42` — <change>
+**What I changed:** `path/to/file.ts:42` — <change>
 **Proof:** <the commands you ran and their results>
 **How to spot it yourself next time:** <one tip>
 ```

@@ -1,3 +1,5 @@
+import type { Locator, Page } from '@playwright/test';
+import type { CustomerDetails } from '../test-data/checkout.js';
 import { BasePage } from './BasePage.js';
 
 /**
@@ -9,8 +11,25 @@ import { BasePage } from './BasePage.js';
  * They are kept in one class because a test always walks through them in order.
  */
 export class CheckoutPage extends BasePage {
-  /** @param {import('@playwright/test').Page} page */
-  constructor(page) {
+  // Step 1: Your Information
+  readonly firstNameInput: Locator;
+  readonly lastNameInput: Locator;
+  readonly postalCodeInput: Locator;
+  readonly continueButton: Locator;
+  readonly cancelButton: Locator;
+  readonly errorMessage: Locator;
+
+  // Step 2: Overview
+  readonly itemNames: Locator;
+  readonly subtotalLabel: Locator;
+  readonly taxLabel: Locator;
+  readonly totalLabel: Locator;
+  readonly finishButton: Locator;
+
+  // Step 3: Complete
+  readonly completeHeader: Locator;
+
+  constructor(page: Page) {
     super(page, '/checkout-step-one.html');
 
     // Step 1: Your Information
@@ -35,20 +54,19 @@ export class CheckoutPage extends BasePage {
   /**
    * Fills in step 1 and clicks "Continue".
    * Leave a field as an empty string to test the validation messages.
-   * @param {{ firstName: string, lastName: string, postalCode: string }} customer
    */
-  async fillInformation({ firstName, lastName, postalCode }) {
+  async fillInformation({ firstName, lastName, postalCode }: CustomerDetails): Promise<void> {
     await this.firstNameInput.fill(firstName);
     await this.lastNameInput.fill(lastName);
     await this.postalCodeInput.fill(postalCode);
     await this.continueButton.click();
   }
 
-  async cancel() {
+  async cancel(): Promise<void> {
     await this.cancelButton.click();
   }
 
-  async finish() {
+  async finish(): Promise<void> {
     await this.finishButton.click();
   }
 }

@@ -1,11 +1,11 @@
 # Sauce Demo — Playwright E2E test suite
 
 An end-to-end test suite for [saucedemo.com](https://www.saucedemo.com), a demo online shop,
-written with [Playwright](https://playwright.dev) in JavaScript.
+written with [Playwright](https://playwright.dev) in TypeScript.
 
 It is a personal project, built while I learn Playwright end-to-end testing: I designed its
 structure and orchestrated the AI agents that write and review the code. The code follows the patterns real teams use
-(Page Object Model, fixtures, a saved login session, linting and a CI pipeline), and two AI
+(Page Object Model, fixtures, a saved login session, type checking and a CI pipeline), and two AI
 agents — a **developer** and a **reviewer** — work together, coordinated by a main agent,
 to build and check it.
 
@@ -13,11 +13,11 @@ to build and check it.
 
 | Feature    | File                       | Scenarios                                                                  |
 | ---------- | -------------------------- | -------------------------------------------------------------------------- |
-| Login      | `tests/login.spec.js`      | valid login, locked-out user, wrong password, empty fields, protected page |
-| Products   | `tests/inventory.spec.js`  | product list, sorting by name and by price                                 |
-| Cart       | `tests/cart.spec.js`       | add, remove, badge count, cart page, persistence after reload              |
-| Checkout   | `tests/checkout.spec.js`   | full order, item total + tax + total, form validation, cancel              |
-| Navigation | `tests/navigation.spec.js` | logout, reset app state, back to all products                              |
+| Login      | `tests/login.spec.ts`      | valid login, locked-out user, wrong password, empty fields, protected page |
+| Products   | `tests/inventory.spec.ts`  | product list, sorting by name and by price                                 |
+| Cart       | `tests/cart.spec.ts`       | add, remove, badge count, cart page, persistence after reload              |
+| Checkout   | `tests/checkout.spec.ts`   | full order, item total + tax + total, form validation, cancel              |
+| Navigation | `tests/navigation.spec.ts` | logout, reset app state, back to all products                              |
 
 ## Getting started
 
@@ -38,12 +38,11 @@ npm run report                       # open the HTML report
 | `npm run test:headed`                       | Runs the tests and shows the browser.                |
 | `npm run test:ui`                           | Opens Playwright UI mode (great for debugging).      |
 | `npm run test:debug`                        | Runs step by step with the inspector.                |
-| `npx playwright test tests/cart.spec.js`    | Runs one file.                                       |
-| `npx playwright test tests/cart.spec.js:13` | Runs the test that starts at line 13.                |
+| `npx playwright test tests/cart.spec.ts`    | Runs one file.                                       |
+| `npx playwright test tests/cart.spec.ts:13` | Runs the test that starts at line 13.                |
 | `npx playwright test --repeat-each=3`       | Runs everything three times to spot flaky tests.     |
 | `npm run report`                            | Opens the last HTML report.                          |
-| `npm run lint`                              | Checks the code style and Playwright best practices. |
-| `npm run format`                            | Formats the code with Prettier.                      |
+| `npm run typecheck`                         | Checks the TypeScript types (`tsc --noEmit`).        |
 
 ## Project structure
 
@@ -51,24 +50,24 @@ npm run report                       # open the HTML report
 ├── .claude/
 │   ├── agents/        developer.md, reviewer.md
 │   └── skills/        playwright-conventions, write-e2e-test, fix-bug, code-review
-├── .github/workflows/ playwright.yml   → runs lint + tests on every push
+├── .github/workflows/ playwright.yml   → runs type check + tests on every push
 ├── pages/             Page Objects: one class per page of the site
 │   └── components/    parts shared by many pages (the header)
-├── fixtures/          test-fixtures.js → gives page objects to the tests
+├── fixtures/          test-fixtures.ts → gives page objects to the tests
 ├── test-data/         users, products, customer details, expected messages
-├── tests/             auth.setup.js + one *.spec.js per feature
-├── playwright.config.js
-└── eslint.config.mjs
+├── tests/             auth.setup.ts + one *.spec.ts per feature
+├── playwright.config.ts
+└── tsconfig.json
 ```
 
 ### How the pieces fit together
 
-1. **`tests/auth.setup.js`** runs first. It logs in as `standard_user` and saves the session
+1. **`tests/auth.setup.ts`** runs first. It logs in as `standard_user` and saves the session
    to `.auth/user.json`.
 2. Every other test starts **already logged in** by loading that file (`storageState`).
    The login tests start logged out on purpose.
 3. A test asks for the page objects it needs (`{ inventoryPage, header }`); the fixtures in
-   **`fixtures/test-fixtures.js`** create them.
+   **`fixtures/test-fixtures.ts`** create them.
 4. Page objects in **`pages/`** know _where_ things are on the page (locators) and _how_ to
    do things (methods such as `addToCart`). Tests only say _what_ should happen.
 5. Expected values come from **`test-data/`**, so nothing is typed twice.
@@ -76,7 +75,7 @@ npm run report                       # open the HTML report
 ## Continuous integration
 
 `.github/workflows/playwright.yml` runs on every push and pull request (and by hand from the
-**Actions** tab). It installs the dependencies, runs the linter, installs Chromium, runs the
+**Actions** tab). It installs the dependencies, runs the type checker, installs Chromium, runs the
 tests and uploads the HTML report as an artefact called `playwright-report`
 (download it from the run's summary page).
 
@@ -103,7 +102,7 @@ me ──► main agent ──► developer   writes the code
            │
            ├────────► developer   fixes the findings (if any)
            │
-me ◄───────┘          summary: what changed, test and lint results, open points
+me ◄───────┘          summary: what changed, type check and test results, open points
 ```
 
 Example requests to the main agent:
